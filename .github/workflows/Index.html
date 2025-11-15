@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка безопасности</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .verify-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .verify-btn:hover {
+            background: #2980b9;
+        }
+
+        /* Стили для экрана блокировки */
+        .block-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #c0392b, #e74c3c, #c0392b);
+            color: white;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: alarmPulse 0.5s infinite alternate;
+        }
+
+        @keyframes alarmPulse {
+            from { background: linear-gradient(45deg, #c0392b, #e74c3c); }
+            to { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        }
+
+        .warning-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .block-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .block-message {
+            font-size: 18px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            max-width: 90%;
+        }
+
+        .articles {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            max-width: 90%;
+        }
+
+        .article-item {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .contact-info {
+            margin-top: 30px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .countdown {
+            font-size: 20px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .emergency-alert {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            background: #ff0000;
+            padding: 10px;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Основной экран -->
+    <div class="container" id="mainScreen">
+        <h1>🔒 Проверка безопасности устройства</h1>
+        <p>Система безопасности обнаружила подозрительную активность на вашем устройстве.</p>
+        <p>Для продолжения использования устройства необходимо пройти проверку на бота.</p>
+        <p><strong>Нажмите кнопку ниже для начала проверки</strong></p>
+        <button class="verify-btn" onclick="startBlockSequence()">✅ Начать проверку безопасности</button>
+    </div>
+
+    <!-- Экран блокировки -->
+    <div class="block-screen" id="blockScreen">
+        <div class="emergency-alert">
+            ⚠️ СИГНАЛ ТРЕВОГИ - ОБНАРУЖЕНА НЕСАНКЦИОНИРОВАННАЯ АКТИВНОСТЬ
+        </div>
+        
+        <div class="warning-icon">⚠️</div>
+        
+        <h1 class="block-title">ВАШЕ УСТРОЙСТВО ЗАБЛОКИРОВАНО</h1>
+        
+        <div class="block-message">
+            МВД России заблокировало ваше устройство за нарушение законодательства РФ
+        </div>
+        
+        <div class="articles">
+            <div class="article-item">📌 Статья 272 УК РФ - Неправомерный доступ к компьютерной информации</div>
+            <div class="article-item">📌 Статья 273 УК РФ - Создание, использование и распространение вредоносных программ</div>
+            <div class="article-item">📌 Статья 274 УК РФ - Нарушение правил эксплуатации средств хранения, обработки передачи компьютерной информации</div>
+            <div class="article-item">📌 Статья 159 УК РФ - Мошенничество</div>
+        </div>
+        
+        <div class="block-message">
+            Обнаружена попытка несанкционированного доступа к государственным информационным системам
+        </div>
+        
+        <div class="countdown" id="countdown">
+            Блокировка снята через: <span id="timer">59:59</span>
+        </div>
+        
+        <div class="contact-info">
+            Для разблокировки обратитесь в ближайшее отделение МВД<br>
+            Телефон горячей линии: 8-800-222-74-72
+        </div>
+    </div>
+
+    <script>
+        let alarmSound;
+        let isPlaying = false;
+
+        function createAlarmSound() {
+            // Создаем звук сирены
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator1 = audioContext.createOscillator();
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator1.type = 'sawtooth';
+            oscillator2.type = 'sawtooth';
+            oscillator1.frequency.value = 800;
+            oscillator2.frequency.value = 600;
+            
+            gainNode.gain.value = 0.5;
+            
+            oscillator1.connect(gainNode);
+            oscillator2.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Запускаем осцилляторы
+            oscillator1.start();
+            oscillator2.start();
+            
+            // Модулируем частоту для эффекта сирены
+            let time = 0;
+            function modulate() {
+                if (!isPlaying) return;
+                
+                time += 0.1;
+                const mod = Math.sin(time) * 200;
+                oscillator1.frequency.value = 800 + mod;
+                oscillator2.frequency.value = 600 + mod;
+                
+                setTimeout(modulate, 100);
+            }
+            
+            modulate();
+            
+            return { oscillator1, oscillator2, audioContext };
+        }
+
+        function startAlarm() {
+            if (!isPlaying) {
+                isPlaying = true;
+                alarmSound = createAlarmSound();
+            }
+        }
+
+        function stopAlarm() {
+            if (isPlaying && alarmSound) {
+                isPlaying = false;
+                try {
+                    alarmSound.oscillator1.stop();
+                    alarmSound.oscillator2.stop();
+                    alarmSound.audioContext.close();
+                } catch(e) {
+                    console.log("Ошибка остановки звука:", e);
+                }
+            }
+        }
+
+        function startBlockSequence() {
+            // Скрываем основной экран
+            document.getElementById('mainScreen').style.display = 'none';
+            
+            // Показываем экран блокировки
+            const blockScreen = document.getElementById('blockScreen');
+            blockScreen.style.display = 'flex';
+            
+            // Запускаем звук тревоги
+            startAlarm();
+            
+            // Запускаем таймер обратного отсчета
+            startCountdown();
+            
+            // Блокируем основные функции браузера
+            disableBrowserFunctions();
+        }
+
+        function startCountdown() {
+            let minutes = 59;
+            let seconds = 59;
+            
+            const timerElement = document.getElementById('timer');
+            
+            const countdown = setInterval(() => {
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                seconds--;
+                if (seconds < 0) {
+                    seconds = 59;
+                    minutes--;
+                    
+                    if (minutes < 0) {
+                        clearInterval(countdown);
+                        // Через час "разблокируем" устройство
+                        unlockDevice();
+                    }
+                }
+            }, 1000);
+        }
+
+        function unlockDevice() {
+            stopAlarm();
+            alert("Устройство разблокировано. Это был пранк! 😊\n\nНе беспокойтесь, ваше устройство в полной безопасности.");
+            document.getElementById('blockScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+            enableBrowserFunctions();
+        }
+
+        function disableBrowserFunctions() {
+            // Запрещаем правый клик
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // Запрещаем выделение текста
+            document.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // Запрещаем копирование
+            document.addEventListener('copy', function(e) {
+                e.preventDefault();
+                return false;
+            });
+            
+            // Блокируем клавиши
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                    e.key === 'Escape') {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+
+        function enableBrowserFunctions() {
+            // Восстанавливаем стандартное поведение
+            document.removeEventListener('contextmenu', arguments.callee);
+            document.removeEventListener('selectstart', arguments.callee);
+            document.removeEventListener('copy', arguments.callee);
+            document.removeEventListener('keydown', arguments.callee);
+        }
+
+        // Добавляем секретную комбинацию для выхода (удерживать 3 секунды)
+        let secretTimer;
+        let secretCount = 0;
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Shift' && isPlaying) {
+                secretCount++;
+                if (secretCount === 1) {
+                    secretTimer = setTimeout(() => {
+                        unlockDevice();
+                    }, 3000);
+                }
+            }
+        });
+
+        document.addEventListener('keyup', function(e) {
+            if (e.key === 'Shift') {
+                secretCount = 0;
+                clearTimeout(secretTimer);
+            }
+        });
+    </script>
+</body>
+  </html>
